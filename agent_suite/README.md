@@ -100,11 +100,6 @@ scripts and reference pages into `~/.tpu-agent-suite/`. Nothing else on the mach
 The project holds one coding agent's files at a time: running `install.sh` again with the
 other name replaces them.
 
-For the session, `install.sh` also adds a short note ([`narrate.md`](narrate.md)) to the file
-your coding agent reads at start-up (`AGENTS.md` or `CLAUDE.md` in the project): it asks the
-agent to say, step by step, what it is doing and which part of the suite does it. Delete that
-block from the file if you would rather have the suite's usual, quieter reporting.
-
 ### Start it
 
 ```bash
@@ -130,6 +125,10 @@ Type the prompts as they are, or in your own words: there is no command to remem
 about TPUs reaches `tpu-agent` by itself. What the agent answers is its own; the outlines below
 say what each step should show, not the wording.
 
+Each prompt ends by asking the agent to say, after each step, what it did and which part of
+the suite did it. That sentence is yours, not the suite's: leave it out and the agent reports
+the way the suite tells it to, mostly at the end.
+
 ### Hands-on 1: set up compute, and read the hardware (a minute or two)
 
 A fresh install knows nothing about where work should run. The first session notices and
@@ -139,7 +138,8 @@ offers to set it up.
 Set up compute for the TPU agent suite. You are running on the TPU VM
 itself, so use the local backend, with ~/venv-agent-suite-tpu/bin/python
 as the Python interpreter. Then verify it, and tell me what TPU hardware
-this machine has and whether the chip is free.
+this machine has and whether the chip is free. After each step, tell me
+in one line what you did and which part of the TPU agent suite did it.
 ```
 
 What happens: the agent runs the suite's `compute setup` (plan, apply, verify), saves a compute
@@ -173,6 +173,8 @@ How much HBM does a TPU v6e chip have? Cite the source.
 On a TPU, why does a model compiled with torch.compile compile again
 when the input length changes, and what are the usual ways to avoid it?
 Explain the mechanism; I do not need figures. Cite the pages you used.
+After each step, tell me in one line what you did and which part of the
+TPU agent suite did it.
 ```
 
 The second question is the one `demos/01_one_chip/example3_shapes.py` showed in the inference
@@ -202,7 +204,8 @@ Onboard and verify inference for the model
 HuggingFaceTB/SmolLM2-135M-Instruct on this TPU, using the inference
 workflow in verification mode (quick set up and tear down). Deploy it
 with the custom_fastapi inference engine (not vllm). Proceed without
-checking in and accept the suggested defaults.
+checking in and accept the suggested defaults. After each step, tell me
+in one line what you did and which part of the TPU agent suite did it.
 ```
 
 "Verification mode" means the server is taken down at the end, so the chip is free again when

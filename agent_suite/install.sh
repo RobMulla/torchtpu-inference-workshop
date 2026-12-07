@@ -76,15 +76,8 @@ source "$host/bin/activate"
 python3 "$dist/framework/installer.py" install \
   --destination "$proj" --non-interactive
 
-# for the session: ask the agent to say what it does as it goes,
-# in the file it reads at start-up (once; narrate.md has the text)
-here=$(cd "$(dirname "$0")" && pwd)
-notes=$proj/AGENTS.md
-[ "$agent" = claude-code ] && notes=$proj/CLAUDE.md
-grep -qs "workshop: narrate" "$notes" \
-  || { echo; cat "$here/narrate.md"; } >> "$notes"
-
 step "next"
+here=$(cd "$(dirname "$0")" && pwd)
 echo "  source $here/env.sh"
 echo "  cd $proj"
 echo "  $cli"

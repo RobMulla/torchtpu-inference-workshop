@@ -34,10 +34,7 @@ this file adds what is not obvious from the files themselves.
   the release's pins plus `fastapi` and `uvicorn`), and runs the suite's installer into
   `~/tpu-agent-project`. `env.sh` is sourced before the coding agent starts: the TPU
   environment of `tools/env.sh`, the suite's venv, and `PYTHONPATH=.` (a workaround for the
-  release's local backend). `narrate.md` is a note `install.sh` appends once to the project's
-  `AGENTS.md` or `CLAUDE.md`, asking the coding agent to say step by step what it does and
-  which part of the suite does it (the suite's installer keeps it on a re-install).
-  `README.md` is the attendee page: three hands-on steps, numbered
+  release's local backend). `README.md` is the attendee page: three hands-on steps, numbered
   as on the session's slides, with the prompts word for word; change them together. The
   commands are the release's, which differ from the suite's documentation on GitHub (that
   describes its development branch). Keep `install.sh` and `env.sh` at most 68 columns wide.
