@@ -129,7 +129,7 @@ Each prompt ends by asking the agent to say, after each step, what it did and wh
 the suite did it. That sentence is yours, not the suite's: leave it out and the agent reports
 the way the suite tells it to, mostly at the end.
 
-### Hands-on 1: set up compute, and read the hardware (a minute or two)
+### Hands-on 1: set up compute, and read the hardware (a few minutes)
 
 A fresh install knows nothing about where work should run. The first session notices and
 offers to set it up.
@@ -159,44 +159,7 @@ Python environment for the chip has the packages the suite needs.
 > tas compute --package tpu-agent-suite@0.7.0 inspect
 > ```
 
-### Hands-on 2: a question, answered with its sources (a few minutes)
-
-The suite's agents are told not to answer TPU facts from memory. They ask `tpu-knowledge-base`,
-which looks the question up in a catalog of public pages and of reference pages that ship with
-the suite, reads the pages it finds, and answers from them with the references. The reading
-takes a few minutes.
-
-```text
-On a TPU, why does a model compiled with torch.compile compile again
-when the input length changes, and what are the usual ways to avoid it?
-Explain the mechanism; I do not need figures. Cite the pages you used.
-After each step, tell me in one line what you did and which part of the
-TPU agent suite did it.
-```
-
-Send it and wait for the answer: a second message sent while the agent is working makes it
-drop the first. The question is the one `demos/01_one_chip/example3_shapes.py` showed in the
-inference part. Open one of the pages the answer cites and compare. Figures in those pages
-are their authors' measurements on their hardware, not yours.
-
-Another one to try afterwards:
-
-```text
-How much HBM does a TPU v6e chip have? Cite the source.
-```
-
-> **Without an agent.** The lookup the specialist runs; it prints the pages to read
-> (`sources`) and what to cite (`references`). A word that is not a catalog key comes back
-> with suggestions (`status: near`); look one of those up.
->
-> ```bash
-> kb=~/.tpu-agent-suite/packages/tpu-agent-suite@0.7.0/scripts/tpu-knowledge-base/kb_lookup.py
-> python3 $kb v6e hbm
-> python3 $kb recompilation
-> python3 $kb torch-tpu-avoiding-recompilation
-> ```
-
-### Hands-on 3: onboard a small model (a few minutes, unattended)
+### Hands-on 2: onboard a small model (about ten minutes, unattended)
 
 The whole path on a model small enough to finish while you listen: a pre-flight check (the
 repository can be read, the weight format, whether the model fits in the chip's memory, a scan
@@ -236,6 +199,43 @@ failure and the agent stops there, tell it:
 The server runs from its own directory. Add the job's working directory
 to sys.path before the fetch_weights import, then submit it again.
 ```
+
+### Hands-on 3: a question, answered with its sources (a few minutes)
+
+The suite's agents are told not to answer TPU facts from memory. They ask `tpu-knowledge-base`,
+which looks the question up in a catalog of public pages and of reference pages that ship with
+the suite, reads the pages it finds, and answers from them with the references. The reading
+takes a few minutes.
+
+```text
+On a TPU, why does a model compiled with torch.compile compile again
+when the input length changes, and what are the usual ways to avoid it?
+Explain the mechanism; I do not need figures. Cite the pages you used.
+After each step, tell me in one line what you did and which part of the
+TPU agent suite did it.
+```
+
+Send it and wait for the answer: a second message sent while the agent is working makes it
+drop the first. The question is the one `demos/01_one_chip/example3_shapes.py` showed in the
+inference part. Open one of the pages the answer cites and compare. Figures in those pages
+are their authors' measurements on their hardware, not yours.
+
+Another one to try afterwards:
+
+```text
+How much HBM does a TPU v6e chip have? Cite the source.
+```
+
+> **Without an agent.** The lookup the specialist runs; it prints the pages to read
+> (`sources`) and what to cite (`references`). A word that is not a catalog key comes back
+> with suggestions (`status: near`); look one of those up.
+>
+> ```bash
+> kb=~/.tpu-agent-suite/packages/tpu-agent-suite@0.7.0/scripts/tpu-knowledge-base/kb_lookup.py
+> python3 $kb v6e hbm
+> python3 $kb recompilation
+> python3 $kb torch-tpu-avoiding-recompilation
+> ```
 
 ### If you have time: the pre-flight check on its own
 
