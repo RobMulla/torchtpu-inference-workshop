@@ -73,4 +73,5 @@ python3 "$dist/framework/installer.py" install \
 step "next"
 echo "  cd $proj"
 echo "  source $host/bin/activate"
+echo "  export PYTHONPATH=.    # why: README.md, Start it"
 echo "  $cli"

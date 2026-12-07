@@ -96,13 +96,16 @@ other name replaces them.
 ```bash
 cd ~/tpu-agent-project
 source ~/venv-agent-suite/bin/activate    # the suite's hooks use this Python
+# a workaround for the release's local backend, which runs the server it
+# writes from another directory than the one its helper file is in
+export PYTHONPATH=.
 claude                                    # or: agy
 ```
 
-Start the coding agent from this directory, with that environment active, every time. With
-Antigravity, the first time the agent asks to read `~/.tpu-agent-suite`, allow it permanently.
-The coding agent asks before it runs commands; allow the ones that call the suite's
-`runtime.py` and its scripts.
+Start the coding agent from this directory, with that environment active and `PYTHONPATH` set,
+every time. With Antigravity, the first time the agent asks to read `~/.tpu-agent-suite`, allow
+it permanently. The coding agent asks before it runs commands; allow the ones that call the
+suite's `runtime.py` and its scripts.
 
 ## 2. Hands-on
 
@@ -199,10 +202,11 @@ request and its answer, and that the deployment was ended. The server file it wr
 (`fastapi_server.py`) and its manifest (`deployments.json`) stay in the run's `artifacts/`, so
 the same deployment can be started again without the agent.
 
-The server's first start can fail on an import: on this backend the server runs from its own
-directory, and the helper file the suite's template imports (`fetch_weights.py`) is placed in
-the job's working directory. The agent is expected to read the log, change the server and
-start it again. If it stops there instead, tell it:
+Without the `PYTHONPATH` line of "Start it", the server's first start fails on an import
+(`No module named 'fetch_weights'`): on this backend the server runs from its own directory,
+and the helper file the suite's template imports is placed in the job's working directory.
+The agent is expected to read the log, change the server and start it again. If you see that
+failure and the agent stops there, tell it:
 
 ```text
 The server runs from its own directory. Add the job's working directory
