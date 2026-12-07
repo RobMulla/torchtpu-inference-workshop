@@ -23,7 +23,14 @@ documentation on GitHub describes the development branch, which has moved on fro
 ## What you need
 
 - The TPU VM from the inference part, with `bash setup.sh` done (it brings `uv` and the TPU
-  environment in every new shell).
+  environment in every new shell). If you did not do the inference part, on the VM:
+
+  ```bash
+  git clone https://github.com/RobMulla/torchtpu-inference-workshop
+  cd torchtpu-inference-workshop
+  bash setup.sh --no-model     # a couple of minutes; no model download
+  source tools/env.sh          # the TPU environment, in this shell
+  ```
 - An account for one coding agent: Claude Code (a paid plan or an API key) or Antigravity (a
   Google account).
 - No account: do the two "Without an agent" boxes below, which run the same scripts the agent
@@ -41,8 +48,10 @@ A TPU chip runs one process at a time. Stop the serving engine from the inferenc
 any script or notebook kernel that is still on the chip:
 
 ```bash
-bash tools/engine.sh stop      # from the repository root
+cd ~/torchtpu-inference-workshop
+bash tools/engine.sh stop      # stop the engine
 bash tools/engine.sh status    # nothing should hold the chip
+git pull                       # the latest version of this page
 ```
 
 Then open a plain new shell on the VM for the rest of this page (a second ssh session is the
