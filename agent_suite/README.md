@@ -100,6 +100,11 @@ scripts and reference pages into `~/.tpu-agent-suite/`. Nothing else on the mach
 The project holds one coding agent's files at a time: running `install.sh` again with the
 other name replaces them.
 
+For the session, `install.sh` also adds a short note ([`narrate.md`](narrate.md)) to the file
+your coding agent reads at start-up (`AGENTS.md` or `CLAUDE.md` in the project): it asks the
+agent to say, step by step, what it is doing and which part of the suite does it. Delete that
+block from the file if you would rather have the suite's usual, quieter reporting.
+
 ### Start it
 
 ```bash
