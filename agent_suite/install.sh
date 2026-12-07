@@ -77,7 +77,7 @@ python3 "$dist/framework/installer.py" install \
   --destination "$proj" --non-interactive
 
 step "next"
+here=$(cd "$(dirname "$0")" && pwd)
+echo "  source $here/env.sh"
 echo "  cd $proj"
-echo "  source $host/bin/activate"
-echo "  export PYTHONPATH=.    # why: README.md, Start it"
 echo "  $cli"
