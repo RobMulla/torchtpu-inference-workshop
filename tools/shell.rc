@@ -1,0 +1,27 @@
+# The follow-along shell (tools/session.sh starts it with `bash --rcfile`): the TPU
+# environment, the TorchTPU venv, a short prompt, and the runtime's start-up log lines
+# hidden so a script's own output is what you read. Tracebacks, warnings and errors
+# still show; `command python ...` runs with everything.
+[ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc"
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+source "$REPO/tools/env.sh"
+export VIRTUAL_ENV_DISABLE_PROMPT=1
+source "$HOME/venv-torchtpu/bin/activate"
+export PATH="$REPO/tools:$PATH"            # engine.sh
+export PYTHONDONTWRITEBYTECODE=1
+# torch_tpu warns once per experimental API (the profiler config, jax_op, XLA_FLAGS)
+export PYTHONWARNINGS='ignore://TorchTpu/ApiStage/ExperimentalApi/'
+PS1='\W \$ '
+
+WS_NOISE='^I[0-9]{4} |^USDT:|^\[W[0-9]{4} .*(collection\.cpp|env_vars\.h)'
+WS_NOISE+='|^WARNING: All log messages before absl|hugepage_text\.cc'
+WS_NOISE+='|^Successfully renamed PrivateUse1|^Registered Python module for'
+WS_NOISE+='|^Device type: tpu|^Initializing TPU distributed runtime'
+WS_NOISE+='|^num_cache_hits=|^num_compilations=|^num_unbounded_dynamic_hits='
+WS_NOISE+='|^E0000 .*materialize\.cc|^=== Source Location Trace'
+WS_NOISE+='|^csrc/common/status_builder|^peak_compilation_memory_bytes=|^$'
+python() {
+  { command python "$@" 2>&1 1>&3 3>&- | grep --line-buffered -v -E "$WS_NOISE" >&2; } 3>&1
+}
+export WS_NOISE; export -f python          # also inside `bash hlo.sh`
+cd "$REPO/demos/01_one_chip"

@@ -12,7 +12,7 @@ export PATH="$HOME/.local/bin:$PATH"
 TAG=${TAG:-tpu-v0.1.0}
 REL="https://github.com/sgl-project/sglang-torchtpu/releases/download/$TAG"
 VENV=${VENV:-$HOME/venv-sglang}
-uv venv -q --python 3.12 "$VENV"
+uv venv -q --allow-existing --python 3.12 "$VENV"
 uv pip install -q --python "$VENV/bin/python" --index-strategy unsafe-best-match \
   --extra-index-url https://download.pytorch.org/whl/cpu \
   "$REL/sglang-0.5.22-py3-none-any.whl" "$REL/sglang_tpu-0.1.0-py3-none-any.whl" openai tpu-info

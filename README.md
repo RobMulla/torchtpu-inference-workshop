@@ -5,8 +5,13 @@ demo, three notebooks that do the same on one chip, and the slides.
 
 | Session | Slides |
 |---|---|
+| Cambridge workshop, Dec 8, 2026 (a follow-along: [`WORKSHOP.md`](WORKSHOP.md)) | [`slides/inference-with-torchtpu-cambridge-2026-12-08.pdf`](slides/inference-with-torchtpu-cambridge-2026-12-08.pdf) |
 | TPU Builders tech talk, Dec 4, 2026 (30 minutes) | [`slides/inference-with-torchtpu-tpu-builders-2026-12-04.pdf`](slides/inference-with-torchtpu-tpu-builders-2026-12-04.pdf) |
 | TorchTPU DevLabs workshop, Nov 9, 2026 (30 minutes) | [`slides/inference-with-torchtpu-devlabs-2026-11-09.pdf`](slides/inference-with-torchtpu-devlabs-2026-11-09.pdf) |
+
+**Have a TPU VM with one chip?** Clone this repository on it, run `bash setup.sh`, then
+`bash tools/session.sh`, and follow [`WORKSHOP.md`](WORKSHOP.md): every demo below in five
+steps, on one v6e-1.
 
 TorchTPU makes a Cloud TPU a PyTorch device. The sessions are three parts, with live demos
 on real chips:
@@ -29,9 +34,10 @@ on real chips:
 
 | Folder | What | Needs |
 |---|---|---|
+| [`WORKSHOP.md`](WORKSHOP.md), [`setup.sh`](setup.sh), [`tools/`](tools/) | The follow-along: one set-up script (TorchTPU, vLLM, the model, a chip monitor), a two-pane session (`tools/session.sh`), and `tools/engine.sh` to start and stop a serving engine | a TPU VM, one chip |
 | [`demos/01_one_chip/`](demos/01_one_chip/) | Demo 1: one MLP, on the CPU, on the TPU in eager mode (and the same file again with `TORCH_TPU_DEFER_AND_FUSE=1`), and under `torch.compile`; `profiler.py eager\|defer\|compiled` is the same model under the standard PyTorch profiler (`torch.profiler` with the TPU activity), viewed in XProf, the TPU profiler in TensorBoard. `example3_shapes.py static\|pad` calls one compiled model with five input lengths: a compile for each new length, or for each padded size. `hlo.sh` runs the compiled example with the compiler's dump on and counts what it built | a TPU VM, one chip |
-| [`demos/02_sglang/`](demos/02_sglang/) | Demo 2: SGLang serving Qwen3-32B across four chips; one long prompt asked about twice, showing the prefix cache | a TPU VM, four chips |
-| [`demos/03_vllm/`](demos/03_vllm/) | Demo 3: vLLM serving the same model the same way; one request, then sixty-four at once. `burst.py N CTX` pads every request with about `CTX` tokens of its own context; `kv_watch.py` prints the engine's counters while it runs (KV cache in use, requests running and waiting, evictions, tokens per second); `profile.sh` profiles the running server over one burst | a TPU VM, four chips |
+| [`demos/02_sglang/`](demos/02_sglang/) | Demo 2: SGLang serving Qwen3-32B across four chips; one long prompt asked about twice, showing the prefix cache. `ask.py 8000` asks a vLLM server instead (the follow-along does, on one chip) | a TPU VM, four chips |
+| [`demos/03_vllm/`](demos/03_vllm/) | Demo 3: vLLM serving the same model the same way; one request, then sixty-four at once. `burst.py N CTX` pads every request with about `CTX` tokens of its own context; `kv_watch.py` prints the engine's counters while it runs (KV cache in use, requests running and waiting, evictions, tokens per second); `profile.sh` profiles the running server over one burst | a TPU VM, four chips or one |
 | [`demos/04_kernel/`](demos/04_kernel/) | The kernel demo (Dec 4 talk): RMSNorm in plain PyTorch ops, then as a Pallas kernel called from PyTorch, both profiled; `rmsnorm_tiles.py` runs the same kernel at several tile sizes; `rmsnorm_compiled.py` is the plain ops under `torch.compile` | a TPU VM, one chip |
 | [`demos/setup/`](demos/setup/) | Install scripts for the three environments (TorchTPU; SGLang; vLLM), from the projects' own READMEs | |
 | [`notebooks/`](notebooks/) | The three demos on **one chip and a small model** (`Qwen/Qwen3-0.6B`), numbered like the demos, for Colab's TPU runtime or a single-chip VM; badges below | Colab |
@@ -50,11 +56,14 @@ the first one does all three demos in one runtime.
 
 ## Running the demos on a TPU VM
 
-Create a Cloud TPU VM (the demos were written on a v6e-1 for demo 1 and a v6e-4 for demos
-2 and 3; see the [Cloud TPU documentation](https://cloud.google.com/tpu/docs)), clone this
-repository on it, and:
+Create a Cloud TPU VM (see the [Cloud TPU documentation](https://cloud.google.com/tpu/docs))
+and clone this repository on it. The short way, on one chip, is `bash setup.sh` and
+[`WORKSHOP.md`](WORKSHOP.md). By hand, one demo at a time (on stage: a v6e-1 for demos 1
+and 4, a v6e-4 for demos 2 and 3):
 
 ```bash
+source tools/env.sh                                        # the TPU environment (see the file)
+
 # Demo 1: one chip
 bash demos/setup/install_torchtpu.sh && source ~/venv-torchtpu/bin/activate
 cd demos/01_one_chip && python example1_eager.py
@@ -68,7 +77,7 @@ bash hlo.sh                                                # what the compiler b
 
 # Demo 2: SGLang on four chips (its own venv)
 bash demos/setup/install_sglang.sh && source ~/venv-sglang/bin/activate
-cd demos/02_sglang && bash serve.sh &                      # first start downloads the model
+cd demos/02_sglang && bash serve.sh &                      # first start downloads the model (the largest that fits the chips)
 cp "$VIRTUAL_ENV"/lib/python3.*/site-packages/torch/nn/modules/transformer.py .  # ask.py's long prompt
 python ask.py                                              # once the server answers on :30000
 
@@ -85,9 +94,11 @@ cd demos/04_kernel && python rmsnorm_eager.py && python rmsnorm_pallas.py
 python rmsnorm_tiles.py                                    # the same kernel, the tile size swept
 ```
 
-Every number the scripts print is that run's own. The model, `Qwen/Qwen3-32B`, is about
-64 GB in bfloat16, which is why it takes four chips; the notebooks use `Qwen/Qwen3-0.6B`
-on one.
+Every number the scripts print is that run's own. `Qwen/Qwen3-32B` is about 64 GB in
+bfloat16, which is why it takes four chips; on a machine with one chip `serve.sh` serves
+`Qwen/Qwen3-8B` (run with vLLM in the follow-along; SGLang's file makes the same choice),
+and `MODEL=...` in front of it picks another. The notebooks use `Qwen/Qwen3-0.6B`. One
+engine at a time: each takes every chip.
 
 ## Sources
 

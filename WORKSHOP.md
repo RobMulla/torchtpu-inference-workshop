@@ -1,0 +1,175 @@
+# Follow along on your own TPU
+
+For a session where everyone has a Cloud TPU VM with one chip (a v6e-1). The presenter runs
+each demo on stage; you run the same files on your VM right after. Five steps, numbered as
+on the "Your turn" slides.
+
+Everything here was run on a clean Compute Engine TPU VM (`ct6e-standard-1t`, Ubuntu 22.04)
+on Dec 7, 2026. Every number you see is your own run's.
+
+## Set up (once, a few minutes)
+
+Log in to your VM, with a terminal at least 140 columns wide, and:
+
+```bash
+git clone https://github.com/RobMulla/torchtpu-inference-workshop
+cd torchtpu-inference-workshop
+bash setup.sh
+```
+
+`setup.sh` runs unattended and is safe to run again. It installs:
+
+- `~/venv-torchtpu`: TorchTPU (torch + torch_tpu), the clients of the serving demos,
+  TensorBoard with XProf, and [tpu-top](https://github.com/hosseinsarshar/tpu-top), a
+  community monitor for the chip;
+- `~/venv-vllm`: vLLM on TorchTPU (`vllm-torchtpu`), in a venv of its own;
+- the weights of `Qwen/Qwen3-8B`, the model the engine serves on one chip;
+- one line in `~/.bashrc` that sources [`tools/env.sh`](tools/env.sh): the environment a
+  Compute Engine TPU VM needs (read the file; it is short).
+
+Then open the session:
+
+```bash
+bash tools/session.sh
+```
+
+A shell on the left, the chip on the right: which process holds it, how much HBM is in
+use, how busy it is. It is a tmux session of its own. If your connection drops, log in
+again and run the same line: everything is still there. `Ctrl-b o` moves between panes,
+`Ctrl-b d` leaves the session running, `bash tools/session.sh stop` ends it.
+
+In this shell the runtime's start-up log lines are hidden, so a script's own output is
+what you read; `command python ...` shows everything.
+
+**One rule for the whole session: a TPU chip runs one process at a time.** The scripts of
+steps 1, 2 and 5 take the chip while they run; the serving engine of steps 3 and 4 takes
+it until you stop it. `engine.sh status` says who has it.
+
+## Step 1. One script, eager then compiled
+
+The shell starts in `demos/01_one_chip`.
+
+```bash
+cat example1_eager.py
+python example1_eager.py
+diff example1_eager.py example2_compile.py
+python example2_compile.py
+```
+
+Look for: the step time each run prints once it has settled; the first step of the
+compiled run, which is the compile; your process on TPU 0 in the right pane.
+
+If you are ahead: `TORCH_TPU_DEFER_AND_FUSE=1 python example1_eager.py` is the same file
+in the optimized eager mode.
+
+## Step 2. Five input lengths, then start the engine
+
+```bash
+python example3_shapes.py static
+python example3_shapes.py pad
+```
+
+Look for: with `static`, a slow first step for every new length (a compile each time);
+with `pad`, only two, because every input is rounded up to one of two sizes.
+
+Then start the serving engine. It needs a few minutes: it loads the weights into HBM,
+reserves the KV cache, and compiles a program for every shape it will serve.
+
+```bash
+engine.sh start vllm
+```
+
+It prints a line every ten seconds and says `ready` when the server answers. Leave it and
+look up; the session goes on while it starts. Watch HBM fill in the right pane.
+
+## Step 3. One long prompt, asked about twice
+
+```bash
+engine.sh status
+cd ../02_sglang
+cat ask.py
+python ask.py 8000
+```
+
+`ask.py` sends PyTorch's `nn.Transformer` source with a question, then the same document
+with a second question. On stage this demo runs against SGLang on four chips. Your chip
+runs one engine at a time and you started vLLM, so the client asks port 8000; both
+engines cache prefixes by default.
+
+Look for: the time to the first token for each question, and the last line of each
+answer, which says how many prompt tokens came from the cache.
+
+## Step 4. One request, then 64 at once
+
+```bash
+cd ../03_vllm
+python burst.py 1
+python burst.py 64
+```
+
+Look for: tokens per second in total, and for each request, in the two runs.
+
+Then the same burst with long contexts, next to the engine's own counters:
+
+```bash
+engine.sh watch
+python burst.py 64 3000
+```
+
+`engine.sh watch` opens `kv_watch.py` in a pane under the shell: the share of the KV cache
+in use, requests running and waiting, evictions, tokens per second. `burst.py 64 3000`
+gives each of the 64 requests about 3,000 tokens of its own context, which on one chip is
+more than the cache holds.
+
+Look for: the cache bar reaching the top; requests waiting for room; `evict` counting the
+requests the engine set aside and started again. If you want more: `python burst.py 128
+3000`.
+
+Then stop the engine. The last step needs the chip.
+
+```bash
+engine.sh unwatch
+engine.sh stop
+```
+
+## Step 5. RMSNorm in ops, then as one kernel
+
+```bash
+cd ../04_kernel
+cat rmsnorm_eager.py
+python rmsnorm_eager.py
+cat rmsnorm_pallas.py
+python rmsnorm_pallas.py
+python rmsnorm_tiles.py
+```
+
+Look for: the step time of the three plain ops and of the one kernel; `max abs diff`,
+which says the two give the same answer; in the tile sweep, small tiles are slow and
+then the time flattens.
+
+## After the session
+
+- **The profiles.** `python profiler.py eager`, `defer` and `compiled` in
+  `demos/01_one_chip` write traces of one step each; the kernel scripts wrote theirs
+  already. `bash tools/tensorboard.sh` starts TensorBoard on the VM; the file's header
+  says how to reach it from your laptop. `bash demos/03_vllm/profile.sh` profiles the
+  running engine over a small burst.
+- **What the compiler built.** `bash hlo.sh` in `demos/01_one_chip`.
+- **On four chips** the same two `serve.sh` files serve `Qwen/Qwen3-32B` across all of
+  them; nothing else changes.
+
+## If something does not work
+
+| What you see | What to do |
+|---|---|
+| A script sits silent for minutes before its first line | The shell lacks the TPU environment. Open a new shell, or `source tools/env.sh` |
+| `engine.sh: command not found` | You are not in the session's shell. `bash tools/session.sh`, or call it as `bash tools/engine.sh` from the top of the clone |
+| A script fails at its first op, or `engine.sh start` says an engine is already running | Something else has the chip. `engine.sh status`, then `engine.sh stop` |
+| `engine.sh start` says the server stopped | It prints the end of the log; the whole log is `logs/vllm.log` |
+| No monitor in the right pane, or a plain table in place of tpu-top | The terminal was narrower than 130 columns when the session started. Widen it, `bash tools/session.sh stop`, start it again |
+| `ask.py` or `burst.py` cannot connect | The engine is still starting. `engine.sh status`; `engine.sh log` follows its log |
+
+## Clean up
+
+`engine.sh stop`, `bash tools/session.sh stop`, and delete the VM when you are done with
+it: a TPU VM bills while it exists.

@@ -36,7 +36,7 @@ async def ask(i, grid):
         q = context(i) + q
     grid.start(i)
     stream = await llm.chat.completions.create(
-        model="Qwen/Qwen3-32B", max_tokens=256,
+        model=model, max_tokens=256,
         messages=[{"role": "user", "content": q}],
         stream=True,
         stream_options={"include_usage": True},
@@ -47,6 +47,8 @@ async def ask(i, grid):
     grid.done(i)
 
 async def main():
+    global model  # the one the server serves
+    model = (await llm.models.list()).data[0].id
     with Grid(n) as grid:
         await asyncio.gather(
             *(ask(i, grid) for i in range(n)))

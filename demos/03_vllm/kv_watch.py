@@ -61,10 +61,11 @@ while True:
     if evict0 is None:
         evict0 = evict  # count from when the watch began
     cache = m.get("cache", 0) * 100
-    bar = "#" * int(cache / 5) + "." * (20 - int(cache / 5))
-    print(f"KV cache [{bar}] {cache:4.1f}%"
-          f"  run {int(m.get('running', 0)):3d}"
-          f"  wait {int(m.get('waiting', 0)):3d}"
-          f"  evict {evict - evict0:3d}"
-          f"  {rate:6.0f} tok/s", flush=True)
+    n = int(cache / 10)  # one line, 66 columns
+    bar = "#" * n + "." * (10 - n)
+    print(f"KV cache [{bar}] {cache:5.1f}%"
+          f" run {int(m.get('running', 0)):3d}"
+          f" wait {int(m.get('waiting', 0)):3d}"
+          f" evict {evict - evict0:2d}"
+          f" {rate:5.0f} tok/s", flush=True)
     time.sleep(0.5)

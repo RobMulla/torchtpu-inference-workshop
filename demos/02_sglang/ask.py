@@ -1,8 +1,13 @@
+import sys
 import time
 from openai import OpenAI
 
-llm = OpenAI(base_url="http://localhost:30000/v1",
+# the server's port: SGLang's 30000, or vLLM's
+# (`python ask.py 8000`); the model it serves
+port = (sys.argv + ["30000"])[1]
+llm = OpenAI(base_url=f"http://localhost:{port}/v1",
              api_key="none")
+model = llm.models.list().data[0].id
 
 # PyTorch's nn.Transformer source, after the time,
 # so the server has never seen this prompt before
@@ -14,7 +19,7 @@ for q in ["What does norm_first do?",
     print("\n>", q)
     t0, first = time.monotonic(), None
     stream = llm.chat.completions.create(
-        model="Qwen/Qwen3-32B", max_tokens=64,
+        model=model, max_tokens=64,
         messages=[{"role": "user", "content":
                    f"{doc}\n\nIn one sentence: {q}"}],
         stream=True,

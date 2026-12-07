@@ -16,7 +16,8 @@ from torch.profiler import tensorboard_trace_handler
 from torch.tpu.profiler import TpuProfilerConfig
 
 device = "tpu"
-trace_dir = f"traces/{mode}"
+traces = os.environ.get("TRACES", "traces")
+trace_dir = f"{traces}/{mode}"
 model = nn.Sequential(*[
     nn.Sequential(nn.LayerNorm(1024),
                   nn.Linear(1024, 4096), nn.GELU(),

@@ -2,7 +2,8 @@
 
 Guidance for coding agents (and people) working in this repository: the materials of the
 sessions *Inference with TorchTPU* (TorchTPU DevLabs, Nov 9, 2026; the TPU Builders tech
-talk, Dec 4, 2026). Read `README.md` first;
+talk, Dec 4, 2026; the Cambridge workshop, Dec 8, 2026, a follow-along). Read `README.md`
+first;
 this file adds what is not obvious from the files themselves.
 
 ## What is here, and what it needs
@@ -16,12 +17,24 @@ this file adds what is not obvious from the files themselves.
   the only compiled program is the model's). `hlo.sh` runs `example2_compile.py` with XLA's
   HLO dump on, the compile caches off for that run, and counts the ops and fusions of the
   largest module. One chip.
-- `demos/02_sglang/`: demo 2. `serve.sh` starts SGLang with `--device tpu --tp-size 4`
-  serving `Qwen/Qwen3-32B` on four chips; `ask.py` asks about one long prompt twice (the
-  prefix cache). `ask.py` reads `transformer.py` from its own directory: PyTorch's
+- `WORKSHOP.md`, `setup.sh`, `tools/`: the follow-along on one chip. `setup.sh` makes
+  `~/venv-torchtpu` and `~/venv-vllm` from `demos/setup/install_*.sh` (pinned to the
+  releases it was last run with; `LATEST=1` unpins), adds the clients and tpu-top to the
+  first, downloads the model, and adds `source tools/env.sh` to `~/.bashrc`.
+  `tools/env.sh` is the environment of a Compute Engine TPU VM (libtpu's metadata query
+  off, the host bounds, the metrics ports, tcmalloc, `$TRACES`). `tools/session.sh` is a
+  tmux session of its own (`tmux -L tpu`): the shell of `tools/shell.rc` and tpu-top.
+  `tools/engine.sh start|stop|status|log|watch` runs a `serve.sh` in its engine's venv in
+  the background, with its log in `logs/`. The steps of `WORKSHOP.md` are numbered as on
+  the session's slides; change them together.
+- `demos/02_sglang/`: demo 2. `serve.sh` starts SGLang with `--device tpu` on every chip
+  of the machine (`--tp-size` from `/dev/vfio`): `Qwen/Qwen3-32B` on four chips,
+  `Qwen/Qwen3-8B` on one, `MODEL=` overrides; `ask.py [port]` asks about one long prompt
+  twice (the prefix cache) and takes the served model's name from the server. `ask.py` reads `transformer.py` from its own directory: PyTorch's
   `torch/nn/modules/transformer.py`, copied there (the README has the line).
-- `demos/03_vllm/`: demo 3. `serve.sh` starts `vllm serve` with `--tensor-parallel-size 4`,
-  the same model; `burst.py N [CTX]` sends N streamed requests at once (each padded with
+- `demos/03_vllm/`: demo 3. `serve.sh` starts `vllm serve` the same way (the same choice
+  of model by chip count; on one chip a longer `--max-model-len`, so `ask.py`'s document
+  fits); `burst.py N [CTX]` sends N streamed requests at once (each padded with
   about CTX tokens of its own context when given) and `grid.py` draws them. `kv_watch.py
   [port]` prints the server's `/metrics` gauges twice a second (either engine). `serve.sh`
   arms the server's profiler; `profile.sh [N]` starts it, sends a burst and stops it; the
@@ -34,8 +47,9 @@ this file adds what is not obvious from the files themselves.
 - `slides/`: each session's deck as a PDF, one page per slide in its final state. Generated
   from the decks' source (not in this repository); replaced whole when a deck changes.
 
-Nothing here runs without a TPU: a Cloud TPU VM (one chip for demos 1 and 4, four for
-demos 2 and 3) or Colab's TPU runtime for the notebooks. There is no mock or CPU fallback to
+Nothing here runs without a TPU: a Cloud TPU VM (one chip for demos 1 and 4; four for
+demos 2 and 3 as shown, one with the smaller model) or Colab's TPU runtime for the
+notebooks. There is no mock or CPU fallback to
 add; `example0_cpu.py` exists only to show the one-line difference.
 
 ## Environments

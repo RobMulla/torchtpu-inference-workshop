@@ -1,6 +1,7 @@
 # What running the demos and notebooks leaves behind
 venv-*/
 traces/
+logs/
 *.log
 __pycache__/
 .ipynb_checkpoints/
