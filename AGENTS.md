@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Guidance for coding agents (and people) working in this repository: the materials of the
-workshop *Inference with TorchTPU* (TorchTPU DevLabs, Nov 9, 2026). Read `README.md` first;
+sessions *Inference with TorchTPU* (TorchTPU DevLabs, Nov 9, 2026; the TPU Builders tech
+talk, Dec 4, 2026). Read `README.md` first;
 this file adds what is not obvious from the files themselves.
 
 ## What is here, and what it needs
@@ -10,18 +11,28 @@ this file adds what is not obvious from the files themselves.
   TPU, eager; run it again with `TORCH_TPU_DEFER_AND_FUSE=1` for the optimized eager mode),
   `example2_compile.py` (`torch.compile(backend="tpu")`). `profiler.py eager|defer|compiled` is
   the same model under the standard `torch.profiler` (with `ProfilerActivity.TPU`), writing
-  `traces/<mode>/` for TensorBoard's trace viewer. One chip.
+  `traces/<mode>/` for TensorBoard's trace viewer. `example3_shapes.py static|pad` calls one
+  compiled model with five input lengths (the inputs are made and padded on the host, so
+  the only compiled program is the model's). `hlo.sh` runs `example2_compile.py` with XLA's
+  HLO dump on, the compile caches off for that run, and counts the ops and fusions of the
+  largest module. One chip.
 - `demos/02_sglang/`: demo 2. `serve.sh` starts SGLang with `--device tpu --tp-size 4`
   serving `Qwen/Qwen3-32B` on four chips; `ask.py` asks about one long prompt twice (the
   prefix cache). `ask.py` reads `transformer.py` from its own directory: PyTorch's
   `torch/nn/modules/transformer.py`, copied there (the README has the line).
 - `demos/03_vllm/`: demo 3. `serve.sh` starts `vllm serve` with `--tensor-parallel-size 4`,
-  the same model; `burst.py N` sends N streamed requests at once and `grid.py` draws them.
-- `demos/04_kernel/`: an extra, not in the session. RMSNorm in ops and as a Pallas kernel.
+  the same model; `burst.py N [CTX]` sends N streamed requests at once (each padded with
+  about CTX tokens of its own context when given) and `grid.py` draws them. `kv_watch.py
+  [port]` prints the server's `/metrics` gauges twice a second (either engine). `serve.sh`
+  arms the server's profiler; `profile.sh [N]` starts it, sends a burst and stops it; the
+  traces land in `traces/` under the directory `serve.sh` was started from (or `$TRACES`).
+- `demos/04_kernel/`: RMSNorm in ops and as a Pallas kernel (the Dec 4 talk's last live);
+  `rmsnorm_tiles.py [sizes]` sweeps the kernel's tile, `rmsnorm_compiled.py` is the ops
+  under `torch.compile`.
 - `demos/setup/install_*.sh`: one environment each, from the projects' own READMEs.
 - `notebooks/`: the three demos on one chip and `Qwen/Qwen3-0.6B`, for Colab's TPU runtime.
-- `slides/`: the deck as a PDF, one page per slide in its final state. Generated from the
-  deck's source (not in this repository); replaced whole when the deck changes.
+- `slides/`: each session's deck as a PDF, one page per slide in its final state. Generated
+  from the decks' source (not in this repository); replaced whole when a deck changes.
 
 Nothing here runs without a TPU: a Cloud TPU VM (one chip for demos 1 and 4, four for
 demos 2 and 3) or Colab's TPU runtime for the notebooks. There is no mock or CPU fallback to
@@ -54,8 +65,8 @@ add; `example0_cpu.py` exists only to show the one-line difference.
 
 - The demo files are opened in vim on a narrow terminal pane during the session, next to a
   monitor. Keep `demos/01_one_chip/example*.py` at most 52 columns wide, `demos/04_kernel/*.py`
-  at most 72, `ask.py`, `burst.py` and the two `serve.sh` under 64 (`profiler.py` is shown
-  too: 52); `grid.py` is not shown and may use 88. Check with
+  at most 72, `ask.py`, `burst.py`, `kv_watch.py`, `profile.sh` and the two `serve.sh` under 64
+  (`profiler.py`, `example3_shapes.py` and `hlo.sh` are shown too: 52); `grid.py` is not shown and may use 88. Check with
   `awk '{ if (length > m) m = length } END { print m }' <file>`.
 - Every number the scripts print is that run's own. Do not write timings, throughput or
   memory figures into the README, the notebooks' markdown or comments.
