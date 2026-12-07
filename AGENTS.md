@@ -27,6 +27,15 @@ this file adds what is not obvious from the files themselves.
   `tools/engine.sh start|stop|status|log|watch` runs a `serve.sh` in its engine's venv in
   the background, with its log in `logs/`. The steps of `WORKSHOP.md` are numbered as on
   the session's slides; change them together.
+- `agent_suite/`: the workshop's second part, the TPU agent suite
+  (github.com/google-pytorch/tpu-agent-suite) hands-on. `install.sh claude-code|antigravity`
+  downloads release v0.7.0 for that coding agent, makes two venvs of its own
+  (`~/venv-agent-suite` for the agent's tools, `~/venv-agent-suite-tpu` for the chip, with
+  the release's pins plus `fastapi` and `uvicorn`), and runs the suite's installer into
+  `~/tpu-agent-project`. `README.md` is the attendee page: three hands-on steps, numbered
+  as on the session's slides, with the prompts word for word; change them together. The
+  commands are the release's, which differ from the suite's documentation on GitHub (that
+  describes its development branch). Keep `install.sh` at most 68 columns wide.
 - `demos/02_sglang/`: demo 2. `serve.sh` starts SGLang with `--device tpu` on every chip
   of the machine (`--tp-size` from `/dev/vfio`): `Qwen/Qwen3-32B` on four chips,
   `Qwen/Qwen3-8B` on one, `MODEL=` overrides; `ask.py [port]` asks about one long prompt

@@ -155,6 +155,8 @@ then the time flattens.
   says how to reach it from your laptop. `bash demos/03_vllm/profile.sh` profiles the
   running engine over a small burst.
 - **What the compiler built.** `bash hlo.sh` in `demos/01_one_chip`.
+- **The agent suite.** The second part of the workshop is in
+  [`agent_suite/`](agent_suite/). Stop the engine first.
 - **On four chips** the same two `serve.sh` files serve `Qwen/Qwen3-32B` across all of
   them; nothing else changes.
 
