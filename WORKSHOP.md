@@ -164,6 +164,7 @@ then the time flattens.
 
 | What you see | What to do |
 |---|---|
+| A script waits up to 45 seconds before its first line | The chip is still being released by the script you ran just before. It only shows when two runs follow each other at once; nothing to fix |
 | A script sits silent for minutes before its first line | The shell lacks the TPU environment. Open a new shell, or `source tools/env.sh` |
 | `engine.sh: command not found` | You are not in the session's shell. `bash tools/session.sh`, or call it as `bash tools/engine.sh` from the top of the clone |
 | A script fails at its first op, or `engine.sh start` says an engine is already running | Something else has the chip. `engine.sh status`, then `engine.sh stop` |
