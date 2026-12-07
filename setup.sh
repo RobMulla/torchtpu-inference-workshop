@@ -16,6 +16,12 @@ for a in "$@"; do
 done
 step() { printf '\n== %s\n' "$*"; }
 t0=$(date +%s)
+if ! ls /dev/vfio/[0-9]* >/dev/null 2>&1; then
+  echo "No TPU chip on this machine (nothing under /dev/vfio)."
+  echo "This script runs on the TPU VM, not on your laptop: log in to the VM (ssh),"
+  echo "clone the repository there, and run it there."
+  exit 1
+fi
 # The releases this follow-along was last run with (Dec 7, 2026), so a session does not
 # meet a release made the night before. For the latest instead: LATEST=1 bash setup.sh
 if [ -z "${LATEST:-}" ]; then

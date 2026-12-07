@@ -9,7 +9,8 @@ on Dec 7, 2026. Every number you see is your own run's.
 
 ## Set up (once, a few minutes)
 
-Log in to your VM, with a terminal at least 140 columns wide, and:
+**Everything on this page runs on the TPU VM, not on your laptop.** Your laptop is only the
+terminal. Log in to your VM (ssh), with a terminal at least 140 columns wide, and there:
 
 ```bash
 git clone https://github.com/RobMulla/torchtpu-inference-workshop

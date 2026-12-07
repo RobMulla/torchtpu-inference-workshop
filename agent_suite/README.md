@@ -29,8 +29,9 @@ documentation on GitHub describes the development branch, which has moved on fro
 - No account: do the two "Without an agent" boxes below, which run the same scripts the agent
   runs, and follow the presenter's screen for the rest.
 
-Everything here runs **on the TPU VM**, in an ssh session: the coding agent, the suite, and
-the model. The suite calls this its `local` backend. (It can also drive a TPU VM from a laptop
+**Everything here runs on the TPU VM, in an ssh session, not on your laptop:** the coding
+agent, the suite, and the model. If you already have the coding agent on your laptop, install
+it on the VM as well. The suite calls this its `local` backend. (It can also drive a TPU VM from a laptop
 through `gcloud`, or a GKE cluster; those need a Google Cloud login on the laptop and are not
 covered here.)
 
