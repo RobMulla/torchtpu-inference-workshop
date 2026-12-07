@@ -159,15 +159,12 @@ Python environment for the chip has the packages the suite needs.
 > tas compute --package tpu-agent-suite@0.7.0 inspect
 > ```
 
-### Hands-on 2: a fact, with its source (a minute or two each)
+### Hands-on 2: a question, answered with its sources (a few minutes)
 
 The suite's agents are told not to answer TPU facts from memory. They ask `tpu-knowledge-base`,
 which looks the question up in a catalog of public pages and of reference pages that ship with
-the suite, and returns what it read with the reference.
-
-```text
-How much HBM does a TPU v6e chip have? Cite the source.
-```
+the suite, reads the pages it finds, and answers from them with the references. The reading
+takes a few minutes.
 
 ```text
 On a TPU, why does a model compiled with torch.compile compile again
@@ -177,9 +174,16 @@ After each step, tell me in one line what you did and which part of the
 TPU agent suite did it.
 ```
 
-The second question is the one `demos/01_one_chip/example3_shapes.py` showed in the inference
-part. Open one of the pages the answer cites and compare. Figures in those pages are their
-authors' measurements on their hardware, not yours.
+Send it and wait for the answer: a second message sent while the agent is working makes it
+drop the first. The question is the one `demos/01_one_chip/example3_shapes.py` showed in the
+inference part. Open one of the pages the answer cites and compare. Figures in those pages
+are their authors' measurements on their hardware, not yours.
+
+Another one to try afterwards:
+
+```text
+How much HBM does a TPU v6e chip have? Cite the source.
+```
 
 > **Without an agent.** The lookup the specialist runs; it prints the pages to read
 > (`sources`) and what to cite (`references`). A word that is not a catalog key comes back
