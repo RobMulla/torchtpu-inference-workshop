@@ -27,10 +27,12 @@ host=$HOME/venv-agent-suite
 tpu=$HOME/venv-agent-suite-tpu
 export PATH="$HOME/.local/bin:$PATH"
 step() { printf '\n== %s\n' "$*"; }
-if ! ls /dev/vfio/[0-9]* >/dev/null 2>&1; then
+if [ -z "${FORCE:-}" ] && ! ls /dev/vfio/[0-9]* >/dev/null 2>&1
+then
   echo "No TPU chip on this machine (nothing under /dev/vfio)."
   echo "This runs on the TPU VM, not on your laptop: log in to"
   echo "the VM (ssh) and run it in the clone you made there."
+  echo "(A TPU VM, and the check is wrong? FORCE=1 bash $0 $agent)"
   exit 1
 fi
 
