@@ -39,6 +39,9 @@ use, how busy it is. It is a tmux session of its own. If your connection drops, 
 again and run the same line: everything is still there. `Ctrl-b o` moves between panes,
 `Ctrl-b d` leaves the session running, `bash tools/session.sh stop` ends it.
 
+A first check, in that shell: `python check.py` asks PyTorch whether the TPU is there
+(`available: True`, `device: tpu`) and multiplies two small matrices on the chip.
+
 In this shell the runtime's start-up log lines are hidden, so a script's own output is
 what you read; `command python ...` shows everything.
 

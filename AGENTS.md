@@ -8,7 +8,8 @@ this file adds what is not obvious from the files themselves.
 
 ## What is here, and what it needs
 
-- `demos/01_one_chip/`: demo 1, one MLP. `example0_cpu.py` (CPU), `example1_eager.py` (the
+- `demos/01_one_chip/`: demo 1, one MLP. `check.py` asks `torch.accelerator` whether the TPU
+  is there (the intro's first hands-on). `example0_cpu.py` (CPU), `example1_eager.py` (the
   TPU, eager; run it again with `TORCH_TPU_DEFER_AND_FUSE=1` for the optimized eager mode),
   `example2_compile.py` (`torch.compile(backend="tpu")`). `profiler.py eager|defer|compiled` is
   the same model under the standard `torch.profiler` (with `ProfilerActivity.TPU`), writing
