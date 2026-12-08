@@ -57,6 +57,11 @@ this file adds what is not obvious from the files themselves.
 - `demos/04_kernel/`: RMSNorm in ops and as a Pallas kernel (the Dec 4 talk's last live);
   `rmsnorm_tiles.py [sizes]` sweeps the kernel's tile, `rmsnorm_compiled.py` is the ops
   under `torch.compile`.
+- `demos/05_train/`: training on one chip, for the Cambridge workshop's training part (Dec 8,
+  after Chris Achard's lab 1): a small CNN on MNIST in the stock TorchTPU venv. `data.py`
+  reads the four idx files with urllib and numpy (cached in `~/.cache/mnist`; synthetic
+  images when there is no network). `train1_loop.py eager|compiled`, `train2_shapes.py
+  ragged|drop_last`, `train3_sync.py every_step|every_n`; each run takes about 15 seconds.
 - `demos/setup/install_*.sh`: one environment each, from the projects' own READMEs.
 - `notebooks/`: the three demos on one chip and `Qwen/Qwen3-0.6B`, for Colab's TPU runtime.
 - `slides/`: each session's deck as a PDF, one page per slide in its final state. Generated
@@ -95,7 +100,7 @@ add; `example0_cpu.py` exists only to show the one-line difference.
 - The demo files are opened in vim on a narrow terminal pane during the session, next to a
   monitor. Keep `demos/01_one_chip/example*.py` at most 52 columns wide, `demos/04_kernel/*.py`
   at most 72, `ask.py`, `burst.py`, `kv_watch.py`, `profile.sh` and the two `serve.sh` under 64
-  (`profiler.py`, `example3_shapes.py` and `hlo.sh` are shown too: 52); `grid.py` is not shown and may use 88. Check with
+  (`profiler.py`, `example3_shapes.py`, `hlo.sh` and `demos/05_train/*.py` are shown too: 52); `grid.py` is not shown and may use 88. Check with
   `awk '{ if (length > m) m = length } END { print m }' <file>`.
 - Every number the scripts print is that run's own. Do not write timings, throughput or
   memory figures into the README, the notebooks' markdown or comments.

@@ -45,9 +45,47 @@ A first check, in that shell: `python check.py` asks PyTorch whether the TPU is 
 In this shell the runtime's start-up log lines are hidden, so a script's own output is
 what you read; `command python ...` shows everything.
 
-**One rule for the whole session: a TPU chip runs one process at a time.** The scripts of
-steps 1, 2 and 5 take the chip while they run; the serving engine of steps 3 and 4 takes
+**One rule for the whole session: a TPU chip runs one process at a time.** The training
+scripts and the scripts of steps 1, 2 and 5 take the chip while they run; the serving engine of steps 3 and 4 takes
 it until you stop it. `engine.sh status` says who has it.
+
+## Training. A small network, three scripts
+
+The training part of the day, before the inference steps. In the session's shell:
+
+```bash
+cd ~/torchtpu-inference-workshop/demos/05_train
+python train1_loop.py eager
+python train1_loop.py compiled
+```
+
+`train1_loop.py` trains a small convolutional network to read handwritten digits (MNIST,
+downloaded once; without a network it makes its own images and says so): 200 steps in
+bfloat16, every batch the same shape, the loss kept on the chip until it is printed.
+
+Look for: the loss falls and the accuracy on held-out images prints at the end; in the
+compiled run step 1 takes seconds, which is the compile; after it the steps are quick in
+both.
+
+```bash
+python train2_shapes.py ragged
+python train2_shapes.py drop_last
+```
+
+The data does not divide into whole batches: six of 256 and a last one of 100. Look for:
+in `ragged` the step with the batch of 100 takes seconds, a new shape and a second
+compile; with `drop_last` every step has the same shape.
+
+```bash
+python train3_sync.py every_step
+python train3_sync.py every_n
+```
+
+Look for: the same losses in both, and more steps per second when the loss is added up on
+the chip and read every 50 steps than when `loss.item()` is called at each step. The first
+line of each run includes the compile.
+
+Then `cd ../01_one_chip` for the inference steps.
 
 ## Step 1. One script, eager then compiled
 
