@@ -148,13 +148,41 @@ Look for: the step time of the three plain ops and of the one kernel; `max abs d
 which says the two give the same answer; in the tile sweep, small tiles are slow and
 then the time flattens.
 
+## Step 6, if you have time. Look at a profile
+
+Step 1 printed step times. A profile shows what the chip did inside one step. The engine
+must be stopped (the end of step 4).
+
+```bash
+cd ../01_one_chip
+python profiler.py eager
+python profiler.py compiled
+tensorboard.sh
+```
+
+`profiler.py` is the model of step 1 under the standard PyTorch profiler, with the TPU as
+one of its activities; it writes a trace of five steps. `tensorboard.sh` starts TensorBoard
+with XProf, the TPU profiler, on the VM and prints one link per trace.
+
+TensorBoard listens on the VM only. To see it, forward its port from your laptop, in a
+second terminal on the laptop that you leave open:
+
+```bash
+ssh -L 6006:localhost:6006 <your VM>
+# or: gcloud compute ssh <your VM> -- -L 6006:localhost:6006
+```
+
+Then open a printed link in the laptop's browser. Click the timeline once; `w` and `s`
+zoom, `a` and `d` move.
+
+Look for: in `eager`, one step is many small programs with gaps between them, where the
+chip waits for the host; in `compiled`, one step is one program. The kernel scripts of
+step 5 wrote traces too (`rmsnorm_eager`, `rmsnorm_pallas`): three ops against one.
+
 ## After the session
 
-- **The profiles.** `python profiler.py eager`, `defer` and `compiled` in
-  `demos/01_one_chip` write traces of one step each; the kernel scripts wrote theirs
-  already. `bash tools/tensorboard.sh` starts TensorBoard on the VM; the file's header
-  says how to reach it from your laptop. `bash demos/03_vllm/profile.sh` profiles the
-  running engine over a small burst.
+- **A profile of the engine.** `bash demos/03_vllm/profile.sh` profiles the running
+  engine over a small burst; `tensorboard.sh` then lists its trace with the others.
 - **What the compiler built.** `bash hlo.sh` in `demos/01_one_chip`.
 - **The agent suite.** The second part of the workshop is in
   [`agent_suite/`](agent_suite/). Stop the engine first.
