@@ -41,7 +41,10 @@ this file adds what is not obvious from the files themselves.
 - `demos/02_sglang/`: demo 2. `serve.sh` starts SGLang with `--device tpu` on every chip
   of the machine (`--tp-size` from `/dev/vfio`): `Qwen/Qwen3-32B` on four chips,
   `Qwen/Qwen3-8B` on one, `MODEL=` overrides; `ask.py [port]` asks about one long prompt
-  twice (the prefix cache) and takes the served model's name from the server. `ask.py` reads `transformer.py` from its own directory: PyTorch's
+  twice (the prefix cache). It takes the served model's name and context limit from the
+  server, cuts the document to fit a short limit, and reads the cached-token count from
+  vLLM's `/metrics` when the usage does not carry it (a server started without
+  `--enable-prompt-tokens-details`). `ask.py` reads `transformer.py` from its own directory: PyTorch's
   `torch/nn/modules/transformer.py`, copied there (the README has the line).
 - `demos/03_vllm/`: demo 3. `serve.sh` starts `vllm serve` the same way (the same choice
   of model by chip count; on one chip a longer `--max-model-len`, so `ask.py`'s document

@@ -93,9 +93,8 @@ python ask.py 8000
 ```
 
 `ask.py` sends PyTorch's `nn.Transformer` source with a question, then the same document
-with a second question. On stage this demo runs against SGLang on four chips. Your chip
-runs one engine at a time and you started vLLM, so the client asks port 8000; both
-engines cache prefixes by default.
+with a second question. `8000` is the port of the vLLM server you started (SGLang's is
+30000); both engines cache prefixes by default.
 
 Look for: the time to the first token for each question, and the last line of each
 answer, which says how many prompt tokens came from the cache.
